@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Статистика опроса</title>
+<meta name="claude:search" content="Закрытая страница со сводными результатами опроса: сколько человек ответили, диаграммы по каждому вопросу, сравнение групп и ответы каждого участника. Дашборд, dashboard, результаты анкеты.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="base.css">
+<style>
+.w{max-width:1200px;margin:0 auto;padding:28px max(4vw,16px)}
+#login{max-width:440px;margin:0 auto;padding:12vh 16px}#login form{display:grid;gap:12px;margin-top:20px}
+input[type=password],select{min-height:48px;padding:8px 14px;border:2px solid var(--ink);border-radius:0;background:#fff;font-size:16px;width:100%}
+.err{color:#b3123c;margin:0}
+.head{background:var(--lime);border-bottom:2px solid var(--ink);position:relative;overflow:hidden}.head h1{font-size:clamp(28px,5vw,42px);font-weight:800}
+.t{display:flex;align-items:center;gap:18px}.t img{width:clamp(84px,14vw,150px);filter:drop-shadow(0 0 0 #fff);background:#fff;border:2px solid var(--ink);padding:8px;transform:rotate(-4deg)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.act{display:flex;flex-wrap:wrap;gap:8px}.act button,.act a{min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:0;background:transparent;font-weight:700;font-size:15px;cursor:pointer;color:inherit;text-decoration:none;display:inline-flex;align-items:center}.act button:hover,.act a:hover{background:#fff}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:26px 0 0}.nums div{border-top:3px solid var(--ink);padding-top:8px}.nums dt{font-size:14px}.nums dd{margin:0;font-size:clamp(28px,5vw,46px);font-weight:800;line-height:1.1}.nums small{display:block;font-size:14px;font-weight:500;line-height:1.35;margin-top:4px}
+.filt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.filt label,.cmp label{font-size:14px;font-weight:600;display:grid;gap:4px}
+h2{font-size:26px;font-weight:800;margin-bottom:16px}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:36px 48px}
+.q h3{font-size:17px;line-height:1.35;margin:0}.q>p,.note{margin:2px 0 12px;font-size:14px;color:var(--soft)}
+.b{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 5.6em;gap:10px;align-items:center;min-height:32px;padding:5px 0;font-size:15px;line-height:1.25}
+.b i{display:block;height:16px;background:var(--lime);border:2px solid var(--ink);min-width:2px}.b b{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.b b span{font-weight:500;color:var(--soft)}
+.b.zero i{border-width:0 0 0 2px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700;white-space:nowrap}
+.cmp td:not(:first-child),.cmp th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.cmp .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+#stories{columns:320px;column-gap:40px}#stories p{break-inside:avoid;margin:0 0 18px}#stories span{display:block;font-size:14px;color:var(--soft)}
+#people td{min-width:120px}#people td:first-child{font-weight:800;min-width:0}#people .no{color:var(--soft)}
+#people button{min-height:44px;border:0;background:none;text-decoration:underline;cursor:pointer;color:#b3123c;padding:0}
+.demo{margin:0;padding:8px 16px;background:var(--ink);color:#fff;font-size:14px;text-align:center}
+.demo a,.demo button{color:var(--lime);background:none;border:0;padding:0 6px;font:inherit;text-decoration:underline;cursor:pointer}
+#empty{border:2px solid var(--ink);padding:22px;margin-top:28px;font-weight:600}
+.band{border-top:1px solid var(--line)}
+@media(max-width:640px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.filt{grid-template-columns:1fr}.b{grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.2em;font-size:14px}}
+</style>
+</head>
+<body>
+<p class="demo" id="demo" hidden><span id="demo-t"></span> <button id="fake"></button> <a href="index.html">К опросу</a></p>
+<section id="login" hidden>
+  <h1 style="font-size:32px">Статистика опроса</h1>
+  <form><label for="key">Ключ доступа</label><input type="password" id="key" autocomplete="current-password" required><button class="btn">Открыть</button><p class="err" id="err" role="alert"></p></form>
+</section>
+<div id="app" hidden>
+  <div class="head"><div class="w">
+    <div class="row"><div class="t"><img src="enot.webp" alt=""><h1>Как людям рекомендации</h1></div><div class="act"><button id="reload">Обновить</button><button id="csv">Скачать CSV</button></div></div>
+    <dl class="nums" id="nums"></dl>
+  </div></div>
+  <div class="w" id="empty-w" style="padding-bottom:0" hidden><p id="empty" style="margin:0">Ответов пока нет. Пройди опрос до конца в этом же браузере, и он появится здесь.</p></div>
+  <div class="w filt">
+    <label>Кого показать<select id="f-done"><option value="1">Только завершившие</option><option value="">Все, кто начал</option></select></label>
+    <label>Возраст<select id="f-age"></select></label>
+    <label>Откуда пришли<select id="f-from"></select></label>
+  </div>
+  <div class="w" style="padding-top:0"><h2>Ответы по вопросам</h2><div class="qs" id="qs"></div></div>
+  <div class="band"><div class="w"><h2>Истории своими словами</h2><div id="stories"></div></div></div>
+  <div class="band"><div class="w cmp"><h2>Сравнение групп</h2>
+    <div class="two"><label>Вопрос<select id="c-q"></select></label><label>Группы<select id="c-g"></select></label></div>
+    <div class="scroll"><table id="cross"></table></div><p class="note" id="c-note"></p></div></div>
+  <div class="band"><div class="w"><h2>Каждый участник</h2><p class="note">Имён нет, только код. Его называет тот, кто пишет тебе в Telegram.</p><div class="scroll"><table id="people"></table></div></div></div>
+</div>
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script src="stats.js"></script>
+</body>
+</html>

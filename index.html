@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Как вам рекомендации</title>
+<meta name="claude:search" content="Короткий анонимный опрос о рекомендациях в музыке, видео, соцсетях и магазинах, о времени в ленте и контенте от ИИ. Белый фон, лаймовые стикеры, чёрно-белые вырезанные енот и кот, мемы в конце. Анкета, survey, questionnaire.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="base.css">
+<style>
+body{display:flex;flex-direction:column}
+.demo{margin:0;padding:8px 16px;background:var(--ink);color:#fff;font-size:14px;text-align:center;position:relative;z-index:3}
+.ghost{position:absolute;z-index:-1;font-weight:900;line-height:.8;color:var(--ghost);white-space:nowrap;user-select:none;pointer-events:none}
+/* обложка */
+#intro{position:relative;flex:1 0 auto;display:flex;flex-direction:column;align-items:center;overflow:hidden;z-index:0;padding:26px max(5vw,18px) 0;text-align:center}
+#intro .g1{top:6px;left:-.12em;font-size:min(46vw,300px)}#intro .g2{bottom:20px;right:-.1em;font-size:min(46vw,300px)}
+#intro .star{position:absolute;right:-18px;top:14px;width:min(24vw,130px)}
+#intro .top{align-self:flex-start;margin-left:max(0px,calc(50% - 400px))}
+h1{font-size:clamp(36px,8.4vw,68px);font-weight:800;margin:24px 0 16px}
+#intro p{max-width:590px;margin:0 0 18px}#intro .small{font-size:14px;color:var(--soft);margin:14px 0 0}
+#intro .btn{width:min(100%,420px);font-size:18px}
+.hero{position:relative;width:min(88vw,430px);margin:28px auto -34px}.hero .tag{position:absolute;right:-6px;top:2px;z-index:1;transform:rotate(3deg)}.hero svg{position:absolute;left:-4%;top:-14px;width:22%;overflow:visible}
+/* вопросы */
+header{display:flex;align-items:center;gap:26px;padding:16px max(5vw,18px);min-height:80px;max-width:836px;width:100%;margin:0 auto}
+header button{width:46px;height:46px;flex:none;border:2px solid var(--ink);background:#fff;font-size:20px;cursor:pointer}header button:hover{background:var(--lime)}
+.bar{flex:1;height:10px;border:2px solid var(--ink);position:relative;margin-right:22px}.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .3s;position:relative}
+.bar img{position:absolute;right:-24px;top:50%;width:48px;max-width:none;transform:translateY(-54%) rotate(-6deg)}
+main{position:relative;z-index:0;flex:1 0 auto;width:100%;max-width:836px;margin:0 auto;padding:8px max(5vw,18px) 48px}
+main .ghost{right:0;bottom:10px;font-size:min(62vw,430px);letter-spacing:-.06em}
+main h2{font-size:clamp(25px,5vw,40px);line-height:1.22;font-weight:800;margin:18px 0 8px}
+.hint{color:var(--soft);margin:0 0 18px;min-height:24px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:12px 18px;border:2px solid var(--ink);background:#fff;text-align:left;font-weight:600;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.opt:hover:not(:has(:disabled)){transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--lime)}
+.opt[aria-pressed=true],.opt:has(:checked){background:var(--lime)}.opt:has(:disabled){border-color:var(--line);color:#77777d;cursor:default}
+.opt input{width:22px;height:22px;accent-color:#1b1b1d;flex:none;margin:0}
+textarea{width:100%;min-height:150px;padding:16px 18px;border:2px solid var(--ink);border-radius:0;background:#fff;color:inherit;font:inherit;resize:vertical}
+.next{margin-top:20px;width:100%}
+.code{padding:2px 8px;border:2px solid var(--ink);background:var(--lime);letter-spacing:.06em}.why{margin:16px 0 0;color:var(--soft)}.why .code{color:var(--ink)}.light{background:#fff;color:var(--ink);margin-top:32px}
+.err{margin-top:16px;padding:14px 18px;border:2px solid var(--ink)}
+/* паузы и мемы */
+.pause{display:grid;justify-items:center;gap:26px;text-align:center;padding-top:20px}.pause h2{margin:0}.pause .enot{width:min(74vw,360px)}
+.strip{border:3px solid var(--ink);outline:12px solid var(--lime);transform:rotate(-2deg);width:min(82vw,560px);margin:16px 0}
+.memes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;margin-top:40px;align-items:start}
+.memes>h3{grid-column:1/-1;margin:0;font-size:20px}
+figure{margin:0;border:2px solid var(--ink);background:#fff}figcaption{padding:14px 16px;font-weight:700;line-height:1.35;border-bottom:2px solid var(--ink)}
+.say{margin:0;min-height:2.7em}.feed{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px;height:270px;padding:14px;overflow:hidden}.feed img{width:28%}.feed[data-n="0"] img{width:72%}.feed[data-n="1"] img{width:46%}.feed[data-n="2"] img{width:42%}.two{display:flex;border-top:2px solid var(--ink)}.two .btn{flex:1;border:0;padding:12px 8px;background:#fff;color:var(--ink)}.two .btn+.btn{border-left:2px solid var(--ink)}.two .btn[hidden]+.btn{border:0}.two .btn:hover{background:var(--lime)}
+.night img{width:100%}.clock{padding:18px 16px;border-top:2px solid var(--ink);font-weight:700}.clock .tag{margin-left:8px;font-size:22px}
+@media(min-width:900px){#intro .g1{left:0}#intro .g2{right:0}}
+</style>
+</head>
+<body>
+<p class="demo" id="demo" hidden>Демо: ответы остаются только в этом браузере. <a href="stats.html" style="color:var(--lime)">Посмотреть статистику</a></p>
+<section id="intro">
+  <div class="ghost g1" aria-hidden="true">как</div><div class="ghost g2" aria-hidden="true">вам</div>
+  <svg class="star" viewBox="-50 -50 100 100" aria-hidden="true"><path id="burst" fill="none" stroke="#cbf02f" stroke-width="2.4"/></svg>
+  <span class="tag top">15 вопросов,<br>3–4 минуты</span>
+  <h1 tabindex="-1">Как вам <mark>рекомендации?</mark></h1>
+  <p>Музыка, видео, товары, посты: сервисы всё время что-то советуют. Расскажите, как это у вас. Опрос для магистерской работы в ИТМО.</p>
+  <button class="btn" id="start">Начать</button>
+  <p class="small">Имя, почту и телефон не спрашиваем. Ответы сохраняются по ходу опроса в таблице автора (Google) и попадут в работу в виде сводных данных и цитат без имени. Участвовать можно с 18 лет. Нажимая «Начать», вы соглашаетесь участвовать, закрыть страницу можно в любой момент.</p>
+  <div class="hero"><span class="tag">это не алгоритм,<br>это енот</span>
+    <svg viewBox="0 0 100 130" aria-hidden="true" fill="none" stroke="#3d3d40" stroke-width="3"><path d="M96 6H44Q14 6 14 36V100" stroke-dasharray="7 6"/><path d="M5 92l9 14 9-14"/></svg>
+    <img src="enot.webp" width="720" height="595" alt="Чёрно-белый енот смотрит исподлобья"></div>
+</section>
+<header id="top" hidden><button id="back" aria-label="Предыдущий вопрос">←</button><div class="bar" role="progressbar" aria-label="Прогресс" aria-valuemin="0" aria-valuemax="100"><i id="prog"><img src="enot-s.webp" alt=""></i></div></header>
+<main id="main" hidden></main>
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script src="survey.js"></script>
+</body>
+</html>
