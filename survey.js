@@ -37,6 +37,25 @@ const title = (t, m) => { const h = el("h2", { tabIndex: -1 }), i = m ? t.indexO
 const pic = (n, alt, cls = "") => el("img", { src: n + ".webp", alt, className: cls });
 const tag = t => el("span", { className: "tag", textContent: t });
 
+// Плавная смена экрана: ответ подсвечивается, старый вопрос уезжает, новый приезжает.
+// Пока идёт переход, лишние нажатия не считаются
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), wait = ms => new Promise(r => setTimeout(r, ms));
+let busy = false;
+async function turn(dir, change, hold = 0) {
+  if (busy) return;
+  if (calm.matches || !main.animate) return change();
+  busy = true;
+  try {
+    if (hold) await wait(hold);
+    const old = $("intro").hidden ? main : $("intro");
+    const out = old.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-48 * dir}px)` }], { duration: 220, easing: "ease-in", fill: "forwards" });
+    await wait(230);
+    change(); out.cancel();
+    const now = $("intro").hidden ? main : $("intro");
+    now.animate([{ opacity: 0, transform: `translateX(${64 * dir}px)` }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.8,.3,1)" });
+    await wait(300);
+  } finally { busy = false; }
+}
 function draw() {
   store();
   const path = PATH(s.a);
@@ -48,7 +67,7 @@ function draw() {
   $("prog").style.width = pct + "%"; $("prog").parentNode.setAttribute("aria-valuenow", pct);
   if (s.pause) {
     const p = PAUSES[s.pause], next = el("button", { className: "btn next", textContent: "Дальше" });
-    next.onclick = () => { s.pause = ""; tick = Date.now(); draw(); };
+    next.onclick = () => turn(1, () => { s.pause = ""; tick = Date.now(); draw(); });
     return show(el("div", { className: "pause" }, tag(p.tag), p.img === "eyes" ? pic("eyes", "Большие глаза кота", "strip") : pic("enot", "Енот", "enot"), title(p.text), next));
   }
   const box = el("div", { className: "opts" }), num = el("div", { className: "ghost", textContent: s.at + 1 }), head = [num, tag(`${s.at + 1} из ${path.length}`), title(q.text, q.mark)];
@@ -58,7 +77,7 @@ function draw() {
     const name = () => next.textContent = t.value.trim() ? "Дальше" : "Пропустить";
     t.setAttribute("aria-label", q.text); name();
     t.oninput = () => { s.a[q.id] = t.value; name(); store(); };
-    next.onclick = () => { s.a[q.id] = t.value.trim(); advance(); };
+    next.onclick = () => turn(1, () => { s.a[q.id] = t.value.trim(); advance(); });
     return show(...head, el("p", { className: "hint", textContent: "По желанию, пары фраз хватит. Не пишите имена и контакты" }), t, next);
   }
   if (q.multi) {
@@ -70,13 +89,17 @@ function draw() {
       boxes.push([c, i]); box.append(el("label", { className: "opt" }, c, t));
     });
     sync();
-    next.onclick = advance;
+    next.onclick = () => turn(1, advance);
     show(...head, el("p", { className: "hint", textContent: q.max ? `Можно выбрать до ${q.max}` : "Можно выбрать несколько" }), box, next);
   } else {
     order(q).forEach(i => {
       const b = el("button", { className: "opt", textContent: q.options[i] });
       b.setAttribute("aria-pressed", s.a[q.id] === i);
-      b.onclick = () => { s.a[q.id] = i; if (q.id === "age" && i === 0) { s.young = true; s.a = {}; return draw(); } advance(); };
+      b.onclick = () => {
+        if (busy) return;
+        box.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", o === b)); b.classList.add("picked");
+        turn(1, () => { s.a[q.id] = i; if (q.id === "age" && i === 0) { s.young = true; s.a = {}; return draw(); } advance(); }, 380);
+      };
       box.append(b);
     });
     show(...head, el("p", { className: "hint" }), box);
@@ -130,8 +153,8 @@ function finish() {
     el("p", { className: "why", textContent: `Кнопка не сработала? Напишите @${CONFIG.telegram} и укажите код.` }), ...tail);
 }
 $("burst").setAttribute("d", "M" + Array.from({ length: 24 }, (_, i) => { const r = i % 2 ? 26 : 46, t = i * Math.PI / 12; return (r * Math.cos(t)).toFixed(1) + " " + (r * Math.sin(t)).toFixed(1); }).join("L") + "Z");
-$("start").onclick = () => { tick = Date.now(); s.at = 0; draw(); };
-$("back").onclick = () => { spend(); s.pause = ""; s.at--; draw(); };
+$("start").onclick = () => turn(1, () => { tick = Date.now(); s.at = 0; draw(); });
+$("back").onclick = () => turn(-1, () => { spend(); s.pause = ""; s.at--; draw(); });
 if (s.done && !s.end) { s.end = new Date().toISOString(); keep(); } // прошли до этого обновления
 if (s.at >= PATH(s.a).length && !s.done) { s.at = PATH(s.a).length - 1; }
 draw();
