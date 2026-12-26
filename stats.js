@@ -4,7 +4,7 @@ const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const has = (r, q, i) => [].concat(r.a[q.id] ?? []).includes(i);
 const pct = (k, n) => n ? Math.round(k / n * 100) + "%" : "–";
 let key = "", all = [], fake = false;
-const local = () => { try { return JSON.parse(localStorage.getItem("opros-demo")) || []; } catch { return []; } };
+const local = () => { try { return JSON.parse(localStorage.getItem("kuda-demo")) || []; } catch { return []; } };
 try { key = sessionStorage.getItem("opros-key") || ""; } catch {}
 
 async function api(body) {
@@ -14,8 +14,8 @@ async function api(body) {
 function sample() {
   let x = 7; const rnd = () => (x = x * 16807 % 2147483647) / 2147483647;
   const pick = w => { let t = rnd() * w.reduce((a, b) => a + b); return w.findIndex(v => (t -= v) < 0); };
-  const W = { age: [0, 22, 24, 11, 7], source: [9, 6, 5, 2, 4, 6, 3, 5, 3, 1], hit: [9, 4, 6, 4, 3, 1, 3, 2], miss: [2, 5, 4, 3, 3, 4, 7, 1], trouble: [8, 7, 4, 7, 5, 3, 1], react: [9, 8, 3, 4, 4, 1], trip: [3, 9, 5, 6, 2], feel: [5, 3, 8, 4, 6], off: [6, 4, 8, 6, 2], ai: [6, 2, 7, 4, 8], ailab: [2, 10, 8, 4, 2], fresh: [2, 6, 7, 4, 6], want: [5, 6, 4, 5, 4, 6, 4, 6, 1], talk: [2, 5] };
-  const tales = ["Плейлист угадал песню, которую я слушала в школе. Приятно и немного странно", "Купил чайник, и месяц мне советовали чайники", "Попался ролик про реставрацию мебели, теперь сам этим занимаюсь", "Посмотрела одно грустное видео, и лента неделю была грустной"];
+  const W = { age: [0, 22, 24, 11, 7], who: [9, 6, 8, 5, 3], last: [8, 6, 1, 6, 3, 3, 2], result: [3, 5, 9, 4, 3, 2], liked: [8, 3, 4, 2, 3], hard: [6, 5, 7, 6, 4, 8, 4, 4, 2], match: [3, 8, 9, 4, 1], clash: [6, 5, 3, 4, 3, 5, 1], new: [2, 6, 10, 5, 3], stop: [6, 6, 5, 7, 5, 6, 3, 2], push: [5, 7, 7, 6, 4, 3, 5, 1], save: [4, 6, 5, 7, 8, 3], want: [7, 6, 5, 3, 6, 5, 1], talk: [2, 5] };
+  const tales = ["Два часа переписывались, а потом стало поздно и все остались дома", "Пошли в то же кафе, что и всегда. Нормально, но обидно", "Кинули монетку и попали на выставку старых радиоприёмников, было здорово", "Я уступила, а потом оказалось, что никто туда и не хотел"];
   return Array.from({ length: 64 }, (_, n) => {
     const a = {}, done = rnd() > .12, path = () => PATH(a), stop = done ? 99 : 3 + Math.floor(rnd() * 8);
     QUESTIONS.forEach((q, k) => {
@@ -86,7 +86,7 @@ $("people").onclick = async e => {
   const b = e.target.closest("button"); if (!b) return;
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Точно удалить?"; return; }
   b.disabled = true;
-  try { if (!demo && !(await api({ action: "delete", id: b.dataset.id })).ok) throw 0; all = all.filter(r => r.id !== b.dataset.id); if (demo && !fake) try { localStorage.setItem("opros-demo", JSON.stringify(all)); } catch {} draw(); }
+  try { if (!demo && !(await api({ action: "delete", id: b.dataset.id })).ok) throw 0; all = all.filter(r => r.id !== b.dataset.id); if (demo && !fake) try { localStorage.setItem("kuda-demo", JSON.stringify(all)); } catch {} draw(); }
   catch { b.disabled = false; b.textContent = "Не вышло, ещё раз"; }
 };
 $("csv").onclick = () => {
@@ -95,8 +95,8 @@ $("csv").onclick = () => {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "opros.csv" }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $("f-age").innerHTML = `<option value="*">Любой</option>` + QUESTIONS[0].options.map((t, i) => i ? `<option value="${i}">${t}</option>` : "").join("");
-$("c-q").innerHTML = QUESTIONS.slice(1).filter(q => !q.open).map(q => `<option value="${q.id}">${q.short}</option>`).join(""); $("c-q").value = "miss";
-$("c-g").innerHTML = `<option value="age">По возрасту</option><option value="trip">По времени в ленте</option><option value="ai">По отношению к ИИ</option><option value="from">По источнику</option>`;
+$("c-q").innerHTML = QUESTIONS.slice(1).filter(q => !q.open).map(q => `<option value="${q.id}">${q.short}</option>`).join(""); $("c-q").value = "hard";
+$("c-g").innerHTML = `<option value="age">По возрасту</option><option value="who">С кем отдыхают</option><option value="match">По совпадению интересов</option><option value="new">Как часто пробуют новое</option><option value="from">По источнику</option>`;
 ["f-done", "f-age", "f-from", "c-q", "c-g"].forEach(id => $(id).onchange = draw);
 $("reload").onclick = load;
 $("fake").onclick = () => { fake = !fake; load(); };

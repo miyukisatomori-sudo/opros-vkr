@@ -1,5 +1,5 @@
 {
-const $ = id => document.getElementById(id), KEY = "opros-v3";
+const $ = id => document.getElementById(id), KEY = "kuda-v1";
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
 const newId = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -61,14 +61,14 @@ function draw() {
   const path = PATH(s.a);
   $("intro").hidden = s.at >= 0; main.hidden = s.at < 0; $("top").hidden = s.at < 0 || s.done || s.young;
   if (s.at < 0) return;
-  if (s.young) return show(tag("18+"), title("Спасибо за интерес!"), el("p", { textContent: "Опрос только для взрослых, поэтому дальше вопросов не будет. Ваш ответ не сохранён." }), pic("enot", "Енот", "enot"));
+  if (s.young) return show(tag("18+"), title("Спасибо за интерес!"), el("p", { textContent: "Опрос только для взрослых, поэтому дальше вопросов не будет. Ваш ответ не сохранён." }), pic("alpa", "Альпака", "bird"));
   if (s.done) return finish();
   const q = byId(path[s.at]), pct = Math.round(s.at / path.length * 100);
   $("prog").style.width = pct + "%"; $("prog").parentNode.setAttribute("aria-valuenow", pct);
   if (s.pause) {
     const p = PAUSES[s.pause], next = el("button", { className: "btn next", textContent: "Дальше" });
     next.onclick = () => turn(1, () => { s.pause = ""; tick = Date.now(); draw(); });
-    return show(el("div", { className: "pause" }, tag(p.tag), p.img === "eyes" ? pic("eyes", "Большие глаза кота", "strip") : pic("enot", "Енот", "enot"), title(p.text), next));
+    return show(el("div", { className: "pause" }, tag(p.tag), pic(p.img, p.alt, "bird"), title(p.text), next));
   }
   const box = el("div", { className: "opts" }), num = el("div", { className: "ghost", textContent: s.at + 1 }), head = [num, tag(`${s.at + 1} из ${path.length}`), title(q.text, q.mark)];
   num.setAttribute("aria-hidden", "true");
@@ -108,7 +108,7 @@ function draw() {
 // В демо ответы складываются в этом браузере, статистика читает их отсюда
 function keep() {
   if (CONFIG.endpoint) return;
-  try { const l = JSON.parse(localStorage.getItem("opros-demo") || "[]").filter(r => r.id !== s.id); l.unshift({ id: s.id, code: code(), start: s.end, from: s.from, sec: Math.round(s.spent / 1000), done: true, a: clean() }); localStorage.setItem("opros-demo", JSON.stringify(l.slice(0, 200))); } catch {}
+  try { const l = JSON.parse(localStorage.getItem("kuda-demo") || "[]").filter(r => r.id !== s.id); l.unshift({ id: s.id, code: code(), start: s.end, from: s.from, sec: Math.round(s.spent / 1000), done: true, a: clean() }); localStorage.setItem("kuda-demo", JSON.stringify(l.slice(0, 200))); } catch {}
 }
 function advance() {
   spend(); const was = PATH(s.a)[s.at]; s.at++;
@@ -123,29 +123,37 @@ async function submit() {
   try { await queue(true); s.done = true; s.end = new Date().toISOString(); keep(); draw(); }
   catch {
     const again = el("button", { className: "btn next", textContent: "Отправить ещё раз" }); again.onclick = submit;
-    show(title("Не получилось отправить"), el("p", { className: "err", textContent: "Ответы остались на вашем устройстве. Проверьте интернет и нажмите кнопку ещё раз. Кот тоже не понял, куда он делся." }), pic("eyes", "Большие глаза кота", "strip"), again);
+    show(title("Не получилось отправить"), el("p", { className: "err", textContent: "Ответы остались на вашем устройстве. Проверьте интернет и нажмите кнопку ещё раз. Альпака уже пошла проверять провода." }), pic("alpa", "Альпака", "bird"), again);
   }
 }
-// Мемы по теме показываем только здесь, когда ответы уже сохранены
+// Шутки по теме показываем только здесь, когда ответы уже сохранены: раньше они подсказали бы ответ
+const PLACES = [["Поле", "Опять?"], ["Парикмахер", "Тебе бы не помешало"], ["Шаурмичная", "Вот это я понимаю"], ["Памятник", "Он нас уже узнаёт"], ["Балкон", "Там кот"], ["Другое поле", "Хоть что-то новое"], ["Вокзал", "И куда поедем?"], ["Пекарня", "Идём, пока не передумала"]];
 function memes() {
-  const says = ["Вы один раз посмотрели видео про енота", "Поняли, вам нравятся еноты", "Не понравился этот? Вот другие", "Люди с вашими вкусами выбирают енотов", "Новинка недели: енот", "Лента закончилась. Так тоже бывает"];
-  let n = 0;
-  const feed = el("div", { className: "feed" }), line = el("p", { className: "say" }), yes = el("button", { className: "btn", textContent: "Нравится" }), no = el("button", { className: "btn", textContent: "Не интересно" });
+  const N = PLACES.length, step = 360 / N, NS = "http://www.w3.org/2000/svg", xy = (r, d) => [r * Math.sin(d * Math.PI / 180), -r * Math.cos(d * Math.PI / 180)].map(v => v.toFixed(1)).join(" ");
+  const box = el("div", { className: "wheel" });
+  box.innerHTML = `<svg viewBox="-110 -118 220 228" role="img" aria-label="Барабан с местами для лам и альпак"><g id="disk">${PLACES.map(([t], i) => { const a = i * step - step / 2; return `<path d="M0 0L${xy(100, a)}A100 100 0 0 1 ${xy(100, a + step)}Z" fill="${i % 2 ? "#fff" : "#cbf02f"}" stroke="#1b1b1d" stroke-width="2.5"/><text transform="rotate(${i * step - 90}) translate(94 0)" text-anchor="end" dominant-baseline="central">${t}</text>`; }).join("")}<circle r="13" fill="#1b1b1d"/></g><path d="M-10 -116H10L0 -92Z" fill="#1b1b1d"/></svg>`;
+  const disk = box.querySelector("#disk"), line = el("p", { className: "say", textContent: "Лама и альпака не могут решить, куда идти. Помогите им" }), go = el("button", { className: "btn", textContent: "Крутить барабан" });
   line.setAttribute("aria-live", "polite");
-  const step = () => { line.textContent = says[n]; feed.dataset.n = n; feed.replaceChildren(...Array.from({ length: [1, 2, 4, 6, 9, 0][n] }, () => pic("enot", ""))); yes.hidden = n === 5; no.textContent = n === 5 ? "Начать заново" : "Не интересно"; };
-  yes.onclick = () => { n++; step(); };
-  no.onclick = () => { n = n === 5 ? 0 : n + 1; step(); };
-  step();
-  return el("section", { className: "memes" }, el("h3", { textContent: "А теперь можно поиграть с лентой" }),
-    el("figure", {}, el("figcaption", {}, line), feed, el("div", { className: "two" }, yes, no)),
-    el("figure", {}, el("figcaption", { textContent: "Когда открыл ленту на пять минут перед сном" }), el("div", { className: "night" }, pic("eyes", "Кот с широко открытыми глазами")), el("div", { className: "clock" }, "На часах ", tag("03:47"))));
+  let at = 0, last = -1;
+  go.onclick = async () => {
+    let k; do k = Math.floor(Math.random() * N); while (k === last); last = k;
+    const to = Math.ceil(at / 360) * 360 + 1440 - k * step;
+    go.disabled = true; line.textContent = "Крутится…";
+    if (!calm.matches && disk.animate) { disk.animate([{ transform: `rotate(${at}deg)` }, { transform: `rotate(${to}deg)` }], { duration: 2600, easing: "cubic-bezier(.12,.7,.1,1)" }); await wait(2600); }
+    disk.style.transform = `rotate(${to}deg)`; at = to;
+    line.textContent = `${PLACES[k][0]}. «${PLACES[k][1]}»`; go.textContent = "Крутить ещё"; go.disabled = false;
+  };
+  const say = (who, t) => el("p", { className: who }, t);
+  return el("section", { className: "memes" }, el("h3", { textContent: "А теперь можно выдохнуть" }),
+    el("figure", {}, el("figcaption", {}, line), box, el("div", { className: "two" }, go)),
+    el("figure", {}, el("figcaption", { textContent: "Чат «Идём гулять», 47 сообщений" }), el("div", { className: "chat" }, say("l", "Куда пойдём?"), say("r", "Мне всё равно, выбирай ты"), say("l", "Тогда в поле"), say("r", "Только не в поле"), pic("spor", "Альпака и лама недовольны друг другом")), el("div", { className: "clock" }, "Прошло ", tag("3 часа"))));
 }
 function finish() {
   const again = el("button", { className: "btn next light", textContent: "Пройти ещё раз (только в демо)" });
   again.onclick = () => { s = { id: newId(), a: {}, at: -1, from, spent: 0 }; draw(); scrollTo(0, 0); };
   const tail = [memes(), ...(CONFIG.endpoint ? [] : [again])];
   if (s.a.talk !== 0) return show(title("Спасибо, ответы записаны!"), el("p", { textContent: "Это всё, страницу можно закрывать." }), ...tail);
-  const text = `Здравствуйте! Готов(а) к интервью о рекомендациях. Мой код: ${code()}`;
+  const text = `Здравствуйте! Готов(а) к интервью о том, как мы выбираем, куда пойти. Мой код: ${code()}`;
   show(title("Спасибо! Ответы записаны"),
     el("p", { textContent: "Вы согласились на интервью. Нажмите кнопку, откроется Telegram с готовым сообщением, его нужно только отправить. Я отвечу, и договоримся о времени." }),
     el("a", { className: "btn next", textContent: "Записаться на интервью в Telegram", href: `https://t.me/${CONFIG.telegram}?text=${encodeURIComponent(text)}`, target: "_blank", rel: "noopener" }),
